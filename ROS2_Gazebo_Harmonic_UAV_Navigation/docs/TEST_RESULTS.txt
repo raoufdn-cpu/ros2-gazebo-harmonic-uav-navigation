@@ -1,0 +1,36 @@
+Revision 0.2.2 — 2026-09-27
+
+Compiler: C++17, GCC, -Wall -Wextra -Wpedantic -Werror
+Sanitizers: AddressSanitizer + UndefinedBehaviorSanitizer; leak detection disabled.
+
+sparse 4Hz startup: MOVE, measured coverage=53.8889% turn=360 deg
+open east: REACHED scans=2 time=53.75 clearance=1e+09 reason=goal reached
+yaw wrap goal: REACHED scans=2 time=52.8 clearance=1e+09 reason=goal reached
+single box: REACHED scans=5 time=136.7 clearance=1.06067 reason=goal reached
+staggered boxes: REACHED scans=7 time=182.35 clearance=1.0616 reason=goal reached
+sensor dropout: ABORTED scans=1 time=26.25 clearance=1e+09 reason=range unknown, invalid, or stale
+obstacle appears: REACHED scans=7 time=176.1 clearance=0.640351 reason=goal reached
+enclosed: BLOCKED scans=1 time=25 clearance=1.2 reason=no measured corridor wide enough for footprint
+lag and drift: REACHED scans=2 time=52.15 clearance=1e+09 reason=goal reached
+4Hz pose and lidar: REACHED scans=3 time=74.9 clearance=1e+09 reason=goal reached
+4Hz box detour: REACHED scans=6 time=156.35 clearance=0.797516 reason=goal reached
+PASS 56192 assertions (includes repeated per-step checks).
+
+PASS: all 47 YAML parameters match ROS declarations; package XML; launcher manual/automatic modes and typed goal arguments.
+
+Assertions include repeated per-step checks, not that many independent scenarios.
+Clearance is minimum center-to-box distance. 1e9 means no obstacle in that scenario.
+Some sudden/sparse cases pass below the nominal 1 m clearance; the setting is not
+an invariant or a validated braking guarantee. All test cases retain physical
+body-radius clearance (0.45 m) in this simplified plant only.
+
+Additional regression: 107/180 bins (59.44%) + 4 m returns yield a >2 m forward plan.
+Large unknown gaps and old data are rejected; missing bins off-route are not a veto.
+The 7 m open route uses one full scan followed by two +/-45 sweeps. Measured 4Hz
+pose/lidar missions reach their goal instead of blocking on missing angular bins.
+
+Core logic was rebuilt and executed locally after the 0.2.2 edits: PASS 56192 assertions.
+Full ROS node compilation and Gazebo/SITL execution were NOT performed here.
+The user compiled the previous revision successfully; that is not a build result
+for this new revision. No guarantee is made for hardware, dynamic obstacles,
+3D coverage, inter-ray objects or actual Gazebo braking behavior.

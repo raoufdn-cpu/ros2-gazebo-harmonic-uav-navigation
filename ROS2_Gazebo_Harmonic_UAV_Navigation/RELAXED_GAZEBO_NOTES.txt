@@ -1,0 +1,18 @@
+Gazebo/SITL relaxed-range test build
+- emergency_distance_m=0.0 disables hard emergency-distance abort.
+- TooClose returns are converted to conservative Hit at range_min_m.
+- isolated invalid/NaN range samples do not immediately abort; last valid reading is kept.
+- range_timeout_s still stops the mission after prolonged loss of valid data.
+Do not use these relaxed settings on a real aircraft without restoring/validating safety limits.
+
+Revision 0.2.2:
+- choose_goal uses the installed nav.yaml where emergency_distance_m is 0.0 for Gazebo.
+- MAVROS pose/velocity/altitude/state freshness thresholds are configurable.
+- a 1 s telemetry grace pauses active motion instead of aborting on one scheduler hiccup.
+- persistent telemetry loss still aborts and now reports which stream is stale.
+
+27-09 sensor-pairing fix:
+- receipt mode pairs LiDAR against pose using a bounded 1.0 s arrival-time window.
+- stale LiDAR pauses motion after range_timeout_s instead of immediately killing the mission.
+- only a persistent outage beyond range_abort_timeout_s aborts.
+- simulation_relaxed_planner disables the one-sample emergency hard abort; live braking/replanning remains active.

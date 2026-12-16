@@ -1,0 +1,70 @@
+tfluna_nav:
+  ros__parameters:
+    mavros_namespace: /mavros
+    input_type: scan
+    range_topic: /lidar/front/scan
+    # Current Gazebo headers use simulation time; MAVROS may use another clock.
+    # Receipt mode pairs by host arrival time. Header mode requires aligned clocks.
+    timestamp_mode: receipt
+    sensor_delay_s: 0.0
+    pose_pair_tolerance_s: 0.20
+    # Gazebo/MAVROS can briefly pause under CPU load. These timeouts plus the
+    # short grace period pause motion instead of aborting on a single hiccup.
+    mavros_state_timeout_s: 5.0
+    pose_timeout_s: 2.0
+    velocity_timeout_s: 2.0
+    altitude_timeout_s: 2.5
+    telemetry_grace_s: 1.0
+    # Receipt-time LiDAR/pose pairing window. Wider than the strict header-mode
+    # tolerance because Gazebo and MAVROS arrival phases are not synchronized.
+    receipt_pose_max_age_s: 1.0
+    # Stale LiDAR first PAUSES motion at range_timeout_s; only a persistent
+    # outage longer than this value aborts the mission.
+    range_abort_timeout_s: 6.0
+    gazebo_inf_is_clear: true
+    # Gazebo-only route planning; raw scan coverage may stay below 100%.
+    simulation_relaxed_planner: true
+    max_scan_gap_deg: 8.0
+    auto_start: false
+    auto_takeoff: true
+    flight_alt_m: 3.0
+    # body_start: x=forward, y=left, relative to position/yaw at /start.
+    # local_enu: absolute x=east,y=north in MAVROS local frame.
+    # gps: use goal_lat and goal_lon. All modes use flight_alt_m above HOME.
+    goal_frame: body_start
+    goal_x_m: 10.0
+    goal_y_m: 0.0
+    goal_lat: 0.0
+    goal_lon: 0.0
+    range_min_m: 0.2
+    range_max_m: 8.0
+    sensor_x_m: 0.32
+    sensor_y_m: 0.0
+    sensor_z_m: 0.0
+    sensor_pitch_deg: 0.0
+    sensor_yaw_deg: 0.0
+    cruise_speed_mps: 0.5
+    acceleration_mps2: 0.35
+    assumed_braking_mps2: 0.6
+    reaction_time_s: 0.4
+    stop_distance_m: 1.0
+    # Gazebo only: disable the one-sample hard abort. The live stopping-range
+    # guard is still active and brakes/replans when an obstacle appears ahead.
+    emergency_distance_m: 0.0
+    body_radius_m: 0.45
+    clearance_margin_m: 0.25
+    range_uncertainty_m: 0.10
+    scan_yaw_rate_deg_s: 10.0
+    scan_bin_deg: 2.0
+    angular_uncertainty_deg: 2.0
+    scan_drift_m: 0.25
+    scan_timeout_s: 70.0
+    map_max_age_s: 45.0
+    segment_length_m: 3.0
+    minimum_segment_m: 0.65
+    goal_tolerance_m: 0.35
+    range_timeout_s: 1.5
+    mission_timeout_s: 1200.0
+    maximum_radius_m: 100.0
+    max_scans: 60
+    max_stagnant_segments: 10

@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+printf 'Goal coordinates relative to the drone at START (meters).\n'
+printf 'X: forward (+) / backward (-). Y: left (+) / right (-).\n'
+read -r -p 'Forward X [10]: ' nav_goal_x
+read -r -p 'Left Y [0]: ' nav_goal_y
+read -r -p 'Height above HOME [0.5]: ' nav_goal_height
+read -r -p 'Already hovering in GUIDED at this height? [y/N]: ' nav_hovering
+case "$nav_hovering" in
+  y|Y|yes|YES) nav_auto_takeoff=false ;;
+  n|N|no|NO|'') nav_auto_takeoff=true ;;
+  *) printf 'Answer y or n.\n' >&2; exit 1 ;;
+esac
+nav_goal_x=${nav_goal_x:-10}
+nav_goal_y=${nav_goal_y:-0}
+nav_goal_height=${nav_goal_height:-0.5}
+for nav_value in "$nav_goal_x" "$nav_goal_y" "$nav_goal_height"; do
+  if [[ ! "$nav_value" =~ ^-?[0-9]+([.][0-9]+)?$ ]]; then
+    printf 'Use numeric meters, for example 8.0 or -2.0.\n' >&2
+    exit 1
+  fi
+done
+# A decimal forces ROS to parse these as doubles, even when the user enters 8.
+[[ "$nav_goal_x" == *.* ]] || nav_goal_x+=.0
+[[ "$nav_goal_y" == *.* ]] || nav_goal_y+=.0
+[[ "$nav_goal_height" == *.* ]] || nav_goal_height+=.0
+nav_package_prefix=$(ros2 pkg prefix tfluna_guided_nav)
+printf '\nSelected target: X=%s m, Y=%s m, height=%s m, auto_takeoff=%s\n' "$nav_goal_x" "$nav_goal_y" "$nav_goal_height" "$nav_auto_takeoff"
+printf 'Launch only; flight begins after you call this in another terminal:\n'
+printf "ros2 service call /tfluna_nav/start std_srvs/srv/Trigger '{}'\n\n"
+exec ros2 run tfluna_guided_nav tfluna_nav --ros-args \
+  --params-file "$nav_package_prefix/share/tfluna_guided_nav/config/nav.yaml" \
+  -p goal_frame:=body_start -p goal_x_m:="$nav_goal_x" \
+  -p goal_y_m:="$nav_goal_y" -p flight_alt_m:="$nav_goal_height" \
+  -p auto_takeoff:="$nav_auto_takeoff" \
+  -p simulation_relaxed_planner:=true -p emergency_distance_m:=0.0 \
+  -p range_timeout_s:=1.5 -p range_abort_timeout_s:=6.0 \
+  -p receipt_pose_max_age_s:=1.0

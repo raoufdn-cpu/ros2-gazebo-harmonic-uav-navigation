@@ -1,0 +1,39 @@
+<!-- Replace the existing front_lidar_link + front_lidar_joint block INSIDE
+     iris_with_gimbal/model.sdf. This is an XML fragment, not a standalone world.
+     Geometry-only TF-Luna approximation; optical reflectivity/Amp not simulated. -->
+<link name="front_lidar_link">
+  <pose relative_to="iris_with_standoffs::base_link">0.30 0 0 0 0 0</pose>
+  <inertial>
+    <mass>0.005</mass>
+    <inertia>
+      <ixx>0.0000002641</ixx><iyy>0.0000005864</iyy><izz>0.0000006986</izz>
+      <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+    </inertia>
+  </inertial>
+  <visual name="front_lidar_visual">
+    <geometry><box><size>0.035 0.02125 0.0135</size></box></geometry>
+    <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material>
+  </visual>
+  <sensor name="front_lidar" type="gpu_lidar">
+    <pose>0.02 0 0 0 0 0</pose>
+    <always_on>true</always_on>
+    <!-- 20 Hz for this simulation profile; TF-Luna's hardware default is 100 Hz. -->
+    <update_rate>20</update_rate>
+    <visualize>true</visualize>
+    <topic>/lidar/front/scan</topic>
+    <lidar>
+      <scan>
+        <horizontal>
+          <samples>3</samples><resolution>1</resolution>
+          <min_angle>-0.01745329252</min_angle>
+          <max_angle>0.01745329252</max_angle>
+        </horizontal>
+        <vertical><samples>1</samples><resolution>1</resolution><min_angle>0</min_angle><max_angle>0</max_angle></vertical>
+      </scan>
+      <range><min>0.2</min><max>8.0</max><resolution>0.01</resolution></range>
+    </lidar>
+  </sensor>
+</link>
+<joint name="front_lidar_joint" type="fixed">
+  <parent>iris_with_standoffs::base_link</parent><child>front_lidar_link</child>
+</joint>
